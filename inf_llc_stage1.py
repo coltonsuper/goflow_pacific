@@ -371,7 +371,8 @@ def main():
         Ny = nc.dimensions['lat'].size
 
     # Define spatial indices
-    valid_inds = (0, 512, Nx - 768, Nx)
+    #valid_inds = (0, 512, Nx - 768, Nx) -> original line
+    valid_inds = (0, Ny, 0, Nx)  # Adjusted for current data
     test_inds = (0, 256, Nx - 256, Nx)
 
     # Initialize model (inp_norm=False for legacy models by default)
