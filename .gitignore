@@ -2,3 +2,4 @@
 .log
 .err
 .pyc
+.out

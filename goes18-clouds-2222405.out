@@ -1,0 +1,10 @@
+Job:        2222405
+Host:       uri-cpu042
+Python:     /home/colton_super_uri_edu/goflow/.venv/bin/python
+Program:    /home/colton_super_uri_edu/goflow_pacific/cloudmask/clouds.py
+Dates:      2024-10-03 through 2024-10-13 (end date is exclusive)
+BBOX:       -5 15 190 250
+Output:     /project/pi_nicholas_pizzo_uri_edu/colton_goflow/goes
+Cadence:    10 minutes
+Workers:    16
+List jobs:  32

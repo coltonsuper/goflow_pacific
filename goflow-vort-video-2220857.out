@@ -1,0 +1,272 @@
+Loading alsa-lib version 1.2.3.2
+Loading yasm version 1.3.0
+Loading aom version v1.0.0-errata1
+Loading bzip2 version 1.0.8
+Loading font-util version 1.4.0
+Loading zlib-ng version 2.1.6
+Loading libpng version 1.6.39
+Loading freetype version 2.13.2
+Loading libiconv version 1.17
+Loading xz version 5.4.6
+Loading libxml2 version 2.10.3
+Loading util-linux-uuid version 2.38.1
+Loading fontconfig version 2.15.0
+Loading fribidi version 1.0.12
+Loading libssh version 0.10.6
+Loading libvpx version 1.14.1
+Loading libwebp version 1.4.0
+Loading libmd version 1.0.4
+Loading libbsd version 0.12.1
+Loading libsodium version 1.0.20
+Loading libzmq version 4.3.5
+Loading openjpeg version 2.5.2
+Loading openssl version 3.0.13
+Loading snappy version 1.1.10
+Loading nasm version 2.15.05
+Loading x264 version 20240314
+Loading ffmpeg version 7.0.2
+Creating stage 0 export: /project/pi_nicholas_pizzo_uri_edu/colton_goflow/training/training/goflow_training_runs/ncfiles/test_lgt_unet16_0.0cspec.nc
+Evaluation device: cpu
+Model unet initialized with 1.08M parameters
+Loading model from /project/pi_nicholas_pizzo_uri_edu/colton_goflow/training/training/goflow_training_runs/lgt_unet16_1_3_0.0cs.pth...
+/home/colton_super_uri_edu/goflow_pacific/export_goflow_test_predictions.py:163: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  nc.variables[name][cursor:stop, :, :] = values.detach().cpu().numpy().astype("float32", copy=False)
+Evaluated 16/3150 held-out samples
+Evaluated 32/3150 held-out samples
+Evaluated 48/3150 held-out samples
+Evaluated 64/3150 held-out samples
+Evaluated 80/3150 held-out samples
+Evaluated 96/3150 held-out samples
+Evaluated 112/3150 held-out samples
+Evaluated 128/3150 held-out samples
+Evaluated 144/3150 held-out samples
+Evaluated 160/3150 held-out samples
+Evaluated 176/3150 held-out samples
+Evaluated 192/3150 held-out samples
+Evaluated 208/3150 held-out samples
+Evaluated 224/3150 held-out samples
+Evaluated 240/3150 held-out samples
+Evaluated 256/3150 held-out samples
+Evaluated 272/3150 held-out samples
+Evaluated 288/3150 held-out samples
+Evaluated 304/3150 held-out samples
+Evaluated 320/3150 held-out samples
+Evaluated 336/3150 held-out samples
+Evaluated 352/3150 held-out samples
+Evaluated 368/3150 held-out samples
+Evaluated 384/3150 held-out samples
+Evaluated 400/3150 held-out samples
+Evaluated 416/3150 held-out samples
+Evaluated 432/3150 held-out samples
+Evaluated 448/3150 held-out samples
+Evaluated 464/3150 held-out samples
+Evaluated 480/3150 held-out samples
+Evaluated 496/3150 held-out samples
+Evaluated 512/3150 held-out samples
+Evaluated 528/3150 held-out samples
+Evaluated 544/3150 held-out samples
+Evaluated 560/3150 held-out samples
+Evaluated 576/3150 held-out samples
+Evaluated 592/3150 held-out samples
+Evaluated 608/3150 held-out samples
+Evaluated 624/3150 held-out samples
+Evaluated 640/3150 held-out samples
+Evaluated 656/3150 held-out samples
+Evaluated 672/3150 held-out samples
+Evaluated 688/3150 held-out samples
+Evaluated 704/3150 held-out samples
+Evaluated 720/3150 held-out samples
+Evaluated 736/3150 held-out samples
+Evaluated 752/3150 held-out samples
+Evaluated 768/3150 held-out samples
+Evaluated 784/3150 held-out samples
+Evaluated 800/3150 held-out samples
+Evaluated 816/3150 held-out samples
+Evaluated 832/3150 held-out samples
+Evaluated 848/3150 held-out samples
+Evaluated 864/3150 held-out samples
+Evaluated 880/3150 held-out samples
+Evaluated 896/3150 held-out samples
+Evaluated 912/3150 held-out samples
+Evaluated 928/3150 held-out samples
+Evaluated 944/3150 held-out samples
+Evaluated 960/3150 held-out samples
+Evaluated 976/3150 held-out samples
+Evaluated 992/3150 held-out samples
+Evaluated 1008/3150 held-out samples
+Evaluated 1024/3150 held-out samples
+Evaluated 1040/3150 held-out samples
+Evaluated 1056/3150 held-out samples
+Evaluated 1072/3150 held-out samples
+Evaluated 1088/3150 held-out samples
+Evaluated 1104/3150 held-out samples
+Evaluated 1120/3150 held-out samples
+Evaluated 1136/3150 held-out samples
+Evaluated 1152/3150 held-out samples
+Evaluated 1168/3150 held-out samples
+Evaluated 1184/3150 held-out samples
+Evaluated 1200/3150 held-out samples
+Evaluated 1216/3150 held-out samples
+Evaluated 1232/3150 held-out samples
+Evaluated 1248/3150 held-out samples
+Evaluated 1264/3150 held-out samples
+Evaluated 1280/3150 held-out samples
+Evaluated 1296/3150 held-out samples
+Evaluated 1312/3150 held-out samples
+Evaluated 1328/3150 held-out samples
+Evaluated 1344/3150 held-out samples
+Evaluated 1360/3150 held-out samples
+Evaluated 1376/3150 held-out samples
+Evaluated 1392/3150 held-out samples
+Evaluated 1408/3150 held-out samples
+Evaluated 1424/3150 held-out samples
+Evaluated 1440/3150 held-out samples
+Evaluated 1456/3150 held-out samples
+Evaluated 1472/3150 held-out samples
+Evaluated 1488/3150 held-out samples
+Evaluated 1504/3150 held-out samples
+Evaluated 1520/3150 held-out samples
+Evaluated 1536/3150 held-out samples
+Evaluated 1552/3150 held-out samples
+Evaluated 1568/3150 held-out samples
+Evaluated 1584/3150 held-out samples
+Evaluated 1600/3150 held-out samples
+Evaluated 1616/3150 held-out samples
+Evaluated 1632/3150 held-out samples
+Evaluated 1648/3150 held-out samples
+Evaluated 1664/3150 held-out samples
+Evaluated 1680/3150 held-out samples
+Evaluated 1696/3150 held-out samples
+Evaluated 1712/3150 held-out samples
+Evaluated 1728/3150 held-out samples
+Evaluated 1744/3150 held-out samples
+Evaluated 1760/3150 held-out samples
+Evaluated 1776/3150 held-out samples
+Evaluated 1792/3150 held-out samples
+Evaluated 1808/3150 held-out samples
+Evaluated 1824/3150 held-out samples
+Evaluated 1840/3150 held-out samples
+Evaluated 1856/3150 held-out samples
+Evaluated 1872/3150 held-out samples
+Evaluated 1888/3150 held-out samples
+Evaluated 1904/3150 held-out samples
+Evaluated 1920/3150 held-out samples
+Evaluated 1936/3150 held-out samples
+Evaluated 1952/3150 held-out samples
+Evaluated 1968/3150 held-out samples
+Evaluated 1984/3150 held-out samples
+Evaluated 2000/3150 held-out samples
+Evaluated 2016/3150 held-out samples
+Evaluated 2032/3150 held-out samples
+Evaluated 2048/3150 held-out samples
+Evaluated 2064/3150 held-out samples
+Evaluated 2080/3150 held-out samples
+Evaluated 2096/3150 held-out samples
+Evaluated 2112/3150 held-out samples
+Evaluated 2128/3150 held-out samples
+Evaluated 2144/3150 held-out samples
+Evaluated 2160/3150 held-out samples
+Evaluated 2176/3150 held-out samples
+Evaluated 2192/3150 held-out samples
+Evaluated 2208/3150 held-out samples
+Evaluated 2224/3150 held-out samples
+Evaluated 2240/3150 held-out samples
+Evaluated 2256/3150 held-out samples
+Evaluated 2272/3150 held-out samples
+Evaluated 2288/3150 held-out samples
+Evaluated 2304/3150 held-out samples
+Evaluated 2320/3150 held-out samples
+Evaluated 2336/3150 held-out samples
+Evaluated 2352/3150 held-out samples
+Evaluated 2368/3150 held-out samples
+Evaluated 2384/3150 held-out samples
+Evaluated 2400/3150 held-out samples
+Evaluated 2416/3150 held-out samples
+Evaluated 2432/3150 held-out samples
+Evaluated 2448/3150 held-out samples
+Evaluated 2464/3150 held-out samples
+Evaluated 2480/3150 held-out samples
+Evaluated 2496/3150 held-out samples
+Evaluated 2512/3150 held-out samples
+Evaluated 2528/3150 held-out samples
+Evaluated 2544/3150 held-out samples
+Evaluated 2560/3150 held-out samples
+Evaluated 2576/3150 held-out samples
+Evaluated 2592/3150 held-out samples
+Evaluated 2608/3150 held-out samples
+Evaluated 2624/3150 held-out samples
+Evaluated 2640/3150 held-out samples
+Evaluated 2656/3150 held-out samples
+Evaluated 2672/3150 held-out samples
+Evaluated 2688/3150 held-out samples
+Evaluated 2704/3150 held-out samples
+Evaluated 2720/3150 held-out samples
+Evaluated 2736/3150 held-out samples
+Evaluated 2752/3150 held-out samples
+Evaluated 2768/3150 held-out samples
+Evaluated 2784/3150 held-out samples
+Evaluated 2800/3150 held-out samples
+Evaluated 2816/3150 held-out samples
+Evaluated 2832/3150 held-out samples
+Evaluated 2848/3150 held-out samples
+Evaluated 2864/3150 held-out samples
+Evaluated 2880/3150 held-out samples
+Evaluated 2896/3150 held-out samples
+Evaluated 2912/3150 held-out samples
+Evaluated 2928/3150 held-out samples
+Evaluated 2944/3150 held-out samples
+Evaluated 2960/3150 held-out samples
+Evaluated 2976/3150 held-out samples
+Evaluated 2992/3150 held-out samples
+Evaluated 3008/3150 held-out samples
+Evaluated 3024/3150 held-out samples
+Evaluated 3040/3150 held-out samples
+Evaluated 3056/3150 held-out samples
+Evaluated 3072/3150 held-out samples
+Evaluated 3088/3150 held-out samples
+Evaluated 3104/3150 held-out samples
+Evaluated 3120/3150 held-out samples
+Evaluated 3136/3150 held-out samples
+Evaluated 3150/3150 held-out samples
+Wrote held-out target and predictions: /project/pi_nicholas_pizzo_uri_edu/colton_goflow/training/training/goflow_training_runs/ncfiles/test_lgt_unet16_0.0cspec.nc
+The checkpoint was evaluated only; no training was run.
+Using existing stage 1 export: /project/pi_nicholas_pizzo_uri_edu/colton_goflow/training/training/goflow_training_runs/ncfiles/test_lgt_unet16_0.2cspec.nc
+Job running on uri-cpu062
+PyTorch: 2.13.0+cu130 CUDA available: False Requested device: cpu
+Vorticity device: cpu; NetCDF read, plotting, and video encoding use CPU.
+Writing 3150 frames to /project/pi_nicholas_pizzo_uri_edu/colton_goflow/output/roms_stage0_stage1_relative_vorticity.mp4; shared color range ±4.394e-05 s^-1
+Rendered 1/3150
+Rendered 101/3150
+Rendered 201/3150
+Rendered 301/3150
+Rendered 401/3150
+Rendered 501/3150
+Rendered 601/3150
+Rendered 701/3150
+Rendered 801/3150
+Rendered 901/3150
+Rendered 1001/3150
+Rendered 1101/3150
+Rendered 1201/3150
+Rendered 1301/3150
+Rendered 1401/3150
+Rendered 1501/3150
+Rendered 1601/3150
+Rendered 1701/3150
+Rendered 1801/3150
+Rendered 1901/3150
+Rendered 2001/3150
+Rendered 2101/3150
+Rendered 2201/3150
+Rendered 2301/3150
+Rendered 2401/3150
+Rendered 2501/3150
+Rendered 2601/3150
+Rendered 2701/3150
+Rendered 2801/3150
+Rendered 2901/3150
+Rendered 3001/3150
+Rendered 3101/3150
+Rendered 3150/3150
+Done: /project/pi_nicholas_pizzo_uri_edu/colton_goflow/output/roms_stage0_stage1_relative_vorticity.mp4

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Create a three-panel relative-vorticity video for a GOFLOW ROMS test region.
 
-Panels show (1) velocity read directly from the ROMS source file, (2) the
-training/evaluation target saved by GOFLOW, and (3) GOFLOW's inferred velocity.
-The test export is expected to contain U_inp, V_inp, U_out, and V_out.
+The 2x2 panels compare raw ROMS vorticity against stage 0 inference on the top
+row, and raw ROMS against stage 1 inference on the bottom row. Each GOFLOW test
+export must contain U_out, V_out, and preferably roms_time_index.
 
 Velocity components are assumed to be eastward/northward (m s-1). Vorticity is
 computed on the ROMS lon_rho/lat_rho grid with the local coordinate Jacobian.
@@ -26,7 +26,8 @@ import numpy as np
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--roms-file", required=True, help="Original ROMS NetCDF containing U, V, lon_rho, and lat_rho")
-    p.add_argument("--test-file", required=True, help="GOFLOW test export containing U_inp, V_inp, U_out, V_out")
+    p.add_argument("--stage0-test-file", required=True, help="GOFLOW test export from the stage 0 checkpoint")
+    p.add_argument("--stage1-test-file", required=True, help="GOFLOW test export from the stage 1 checkpoint")
     p.add_argument("--output", default="roms_test_relative_vorticity.mp4", help="Output MP4 path")
     p.add_argument("--roms-u", default="U", help="Zonal velocity variable in source ROMS file")
     p.add_argument("--roms-v", default="V", help="Meridional velocity variable in source ROMS file")
@@ -47,7 +48,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--fps", type=int, default=8, help="Output video frame rate")
     p.add_argument("--vmax", type=float, default=None,
                    help="Fixed symmetric color limit in s-1; otherwise estimated from up to 32 samples")
-    p.add_argument("--dpi", type=int, default=140, help="Video frame resolution")
+    p.add_argument("--dpi", type=int, default=100, help="Video frame resolution; lower values render faster")
     p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto",
                    help="Device for vorticity derivatives; auto uses CUDA when available")
     p.add_argument("--threads", type=int, default=8, help="FFmpeg encoding threads")
@@ -166,21 +167,23 @@ def main() -> None:
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with Dataset(args.roms_file) as roms, Dataset(args.test_file) as test:
-        required_test = (args.target_u, args.target_v, args.pred_u, args.pred_v)
-        missing = [name for name in required_test if name not in test.variables]
-        if missing:
-            raise KeyError(f"Missing test variables {missing}. Found: {list(test.variables)}")
+    with Dataset(args.roms_file) as roms, Dataset(args.stage0_test_file) as stage0, Dataset(args.stage1_test_file) as stage1:
+        required_test = (args.pred_u, args.pred_v)
+        for label, test in (("stage 0", stage0), ("stage 1", stage1)):
+            missing = [name for name in required_test if name not in test.variables]
+            if missing:
+                raise KeyError(f"Missing {label} variables {missing}. Found: {list(test.variables)}")
         for name in (args.roms_u, args.roms_v, args.lon_var, args.lat_var):
             if name not in roms.variables:
                 raise KeyError(f"Missing source variable {name!r}. Found: {list(roms.variables)}")
 
-        target_u_var, target_v_var = test.variables[args.target_u], test.variables[args.target_v]
-        pred_u_var, pred_v_var = test.variables[args.pred_u], test.variables[args.pred_v]
-        nframes = target_u_var.shape[0]
-        target_shape = tuple(target_u_var.shape[-2:])
-        if tuple(target_v_var.shape[-2:]) != target_shape or tuple(pred_u_var.shape[-2:]) != target_shape or tuple(pred_v_var.shape[-2:]) != target_shape:
-            raise ValueError("Target and inferred U/V arrays do not have matching spatial dimensions.")
+        stage0_u, stage0_v = stage0.variables[args.pred_u], stage0.variables[args.pred_v]
+        stage1_u, stage1_v = stage1.variables[args.pred_u], stage1.variables[args.pred_v]
+        nframes = stage0_u.shape[0]
+        target_shape = tuple(stage0_u.shape[-2:])
+        all_shapes = (tuple(stage0_v.shape[-2:]), tuple(stage1_u.shape[-2:]), tuple(stage1_v.shape[-2:]))
+        if any(shape != target_shape for shape in all_shapes) or stage1_u.shape[0] != nframes or stage1_v.shape[0] != nframes:
+            raise ValueError("Stage 0 and stage 1 predictions must have matching time and spatial dimensions.")
 
         lon_all = np.asarray(roms.variables[args.lon_var][:], dtype=np.float64)
         lat_all = np.asarray(roms.variables[args.lat_var][:], dtype=np.float64)
@@ -189,14 +192,20 @@ def main() -> None:
         ny, nx = lon_all.shape
         y0, y1, x0, x1 = get_region(args, ny, nx, target_shape)
         lon, lat = lon_all[y0:y1, x0:x1], lat_all[y0:y1, x0:x1]
-        if args.roms_indices is not None:
-            roms_indices = load_time_indices(args.roms_indices, nframes, args.roms_start)
-        elif "roms_time_index" in test.variables:
-            roms_indices = np.asarray(test.variables["roms_time_index"][:], dtype=np.int64).reshape(-1)
-            if len(roms_indices) != nframes:
-                raise ValueError("roms_time_index length does not match the test file's time dimension.")
-        else:
-            roms_indices = load_time_indices(None, nframes, args.roms_start)
+        def mapped_indices(test, label: str) -> np.ndarray:
+            if args.roms_indices is not None:
+                return load_time_indices(args.roms_indices, nframes, args.roms_start)
+            if "roms_time_index" in test.variables:
+                values = np.asarray(test.variables["roms_time_index"][:], dtype=np.int64).reshape(-1)
+                if len(values) != nframes:
+                    raise ValueError(f"{label} roms_time_index length does not match its time dimension.")
+                return values
+            return load_time_indices(None, nframes, args.roms_start)
+
+        roms_indices = mapped_indices(stage0, "stage 0")
+        stage1_indices = mapped_indices(stage1, "stage 1")
+        if not np.array_equal(roms_indices, stage1_indices):
+            raise ValueError("Stage 0 and stage 1 files map to different ROMS records; cannot compare frame-by-frame.")
         roms_u_var, roms_v_var = roms.variables[args.roms_u], roms.variables[args.roms_v]
         if np.any(roms_indices < 0) or np.any(roms_indices >= roms_u_var.shape[0]) or np.any(roms_indices >= roms_v_var.shape[0]):
             raise IndexError("One or more mapped ROMS time indices are outside the source time dimension.")
@@ -211,9 +220,10 @@ def main() -> None:
         def fields(i: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
             raw_u = read_frame(roms_u_var, int(roms_indices[i]))[y0:y1, x0:x1]
             raw_v = read_frame(roms_v_var, int(roms_indices[i]))[y0:y1, x0:x1]
-            target = vorticity(read_frame(target_u_var, i), read_frame(target_v_var, i), metrics, device, torch)
-            predicted = vorticity(read_frame(pred_u_var, i), read_frame(pred_v_var, i), metrics, device, torch)
-            return vorticity(raw_u, raw_v, metrics, device, torch), target, predicted
+            stage0_pred = vorticity(read_frame(stage0_u, i), read_frame(stage0_v, i), metrics, device, torch)
+            stage1_pred = vorticity(read_frame(stage1_u, i), read_frame(stage1_v, i), metrics, device, torch)
+            raw_vort = vorticity(raw_u, raw_v, metrics, device, torch)
+            return raw_vort, stage0_pred, stage1_pred
 
         if args.vmax is not None:
             vmax = abs(args.vmax)
@@ -231,30 +241,33 @@ def main() -> None:
             if not np.isfinite(vmax) or vmax <= 0:
                 raise ValueError("Could not estimate a positive vorticity color limit; pass --vmax explicitly.")
 
-        fig, axes = plt.subplots(1, 3, figsize=(15, 5), constrained_layout=True, sharex=True, sharey=True)
-        titles = ("ROMS source", "Training target", "GOFLOW inference")
+        fig, axes = plt.subplots(2, 2, figsize=(8, 8), constrained_layout=True, sharex=True, sharey=True)
+        titles = ("Raw ROMS", "Stage 0 inference", "Raw ROMS", "Stage 1 inference")
         first_fields = fields(int(frame_ids[0]))
         meshes = []
-        for ax, title, zeta in zip(axes, titles, first_fields):
+        initial_fields = (first_fields[0], first_fields[1], first_fields[0], first_fields[2])
+        for ax, title, zeta in zip(axes.flat, titles, initial_fields):
             mesh = ax.pcolormesh(lon, lat, zeta, cmap="RdBu_r", vmin=-vmax, vmax=vmax, shading="auto", rasterized=True)
             ax.set_title(title)
-            ax.set_xlabel("Longitude (°E)")
+            ax.set_xlabel("Longitude (°)")
             ax.set_aspect("equal", adjustable="box")
             meshes.append(mesh)
-        axes[0].set_ylabel("Latitude (°N)")
-        colorbar = fig.colorbar(meshes[-1], ax=axes, orientation="vertical", shrink=0.88, pad=0.02)
+        axes[0, 0].set_ylabel("Latitude (°)")
+        axes[1, 0].set_ylabel("Latitude (°)")
+        colorbar = fig.colorbar(meshes[-1], ax=axes, orientation="vertical", shrink=0.9, pad=0.02)
         colorbar.set_label("Relative vorticity (s$^{-1}$)")
-        title = fig.suptitle("", fontsize=13)
-        writer = FFMpegWriter(fps=args.fps, codec="libx264", bitrate=5000,
-                              extra_args=["-threads", str(args.threads), "-pix_fmt", "yuv420p"],
-                              metadata={"title": "Relative vorticity: ROMS and GOFLOW"})
+        title = fig.suptitle("")
+        writer = FFMpegWriter(fps=args.fps, codec="libx264",
+                              extra_args=["-preset", "ultrafast", "-crf", "23", "-threads", str(args.threads), "-pix_fmt", "yuv420p"],
+                              metadata={"title": "Relative vorticity: ROMS, GOFLOW stage 0 and stage 1"})
         print(f"Writing {len(frame_ids)} frames to {out_path}; shared color range ±{vmax:.3e} s^-1", flush=True)
         with writer.saving(fig, str(out_path), dpi=args.dpi):
             for frame_number, i in enumerate(frame_ids):
                 zetas = first_fields if frame_number == 0 else fields(int(i))
-                for mesh, zeta in zip(meshes, zetas):
+                panel_fields = (zetas[0], zetas[1], zetas[0], zetas[2])
+                for mesh, zeta in zip(meshes, panel_fields):
                     mesh.set_array(np.ma.masked_invalid(zeta).ravel())
-                title.set_text(f"Test sample {i + 1} of {nframes}   |   ROMS record {roms_indices[i]}")
+                title.set_text(f"Sample {i + 1} of {nframes}  |  ROMS record {roms_indices[i]}")
                 writer.grab_frame()
                 if frame_number % 100 == 0 or frame_number == len(frame_ids) - 1:
                     print(f"Rendered {frame_number + 1}/{len(frame_ids)}", flush=True)
