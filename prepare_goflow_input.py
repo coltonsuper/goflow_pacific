@@ -183,7 +183,10 @@ def log_gradient_curvilinear(bt: np.ndarray, lat: np.ndarray, lon: np.ndarray) -
     # marked unusable; this does not alter the cloud mask or its thresholds.
     work = np.where(valid, temperature, 0.0)
     lat_rad = np.deg2rad(np.asarray(lat, dtype=np.float64))
-    lon_rad = np.unwrap(np.deg2rad(np.asarray(lon, dtype=np.float64)), axis=1)
+    # This Pacific crop does not cross the longitude discontinuity.  Do not use
+    # np.unwrap here: GOES rows contain NaNs outside the curved valid footprint,
+    # and np.unwrap propagates a leading NaN through the remainder of that row.
+    lon_rad = np.deg2rad(np.asarray(lon, dtype=np.float64))
 
     dt_di, dt_dj = np.gradient(work)
     dlat_di, dlat_dj = np.gradient(lat_rad)
